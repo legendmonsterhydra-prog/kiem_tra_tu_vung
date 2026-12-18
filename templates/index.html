@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiểm tra từ vựng</title>
+  <meta name="color-scheme" content="light dark">
+  <script>
+    /* Áp dụng giao diện đã lưu trước khi vẽ trang để không bị nháy sáng/tối */
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">Aa</span>
+        <h1>Kiểm tra từ vựng</h1>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="themeBtn" class="btn ghost">Chế độ tối</button>
+        <button type="button" id="changeFileBtn" class="btn ghost" hidden>Đổi file</button>
+      </div>
+    </header>
+
+    <!-- Màn hình nạp file -->
+    <section id="setup" class="panel">
+      <h2>Nạp danh sách từ</h2>
+      <p class="muted">Chọn file Excel có cột <b>Từ</b> và cột <b>Nghĩa</b>. Nhiều nghĩa trong một ô thì ngăn cách bằng dấu phẩy, chấm phẩy, / hoặc |.</p>
+
+      <label id="dropzone" class="dropzone" for="fileInput">
+        <span class="dz-title" id="fileName">Bấm để chọn file hoặc kéo thả vào đây</span>
+        <span class="dz-sub">.xlsx hoặc .xls, tối đa 5MB</span>
+      </label>
+      <input type="file" id="fileInput" accept=".xlsx,.xls" hidden>
+
+      <div class="options">
+        <label class="field">
+          <span>Chế độ</span>
+          <select id="modeSelect">
+            <option value="forward">Từ → Nghĩa (gõ nghĩa tiếng Việt)</option>
+            <option value="reverse">Nghĩa → Từ (gõ từ tiếng Anh)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Số từ mỗi lượt</span>
+          <select id="countSelect">
+            <option value="10">10 từ</option>
+            <option value="20">20 từ</option>
+            <option value="50">50 từ</option>
+            <option value="all" selected>Tất cả</option>
+          </select>
+        </label>
+      </div>
+
+      <p id="uploadError" class="error" role="alert" hidden></p>
+      <button type="button" id="startBtn" class="btn primary" disabled>Bắt đầu học</button>
+    </section>
+
+    <!-- Màn hình kiểm tra -->
+    <section id="quiz" hidden>
+      <div class="status">
+        <span id="progressText">Từ 1 / 1</span>
+        <span id="timeText" class="time" aria-label="Thời gian đã làm">00:00</span>
+        <span id="scoreText" class="score">Đúng 0</span>
+      </div>
+      <div class="bar" aria-hidden="true"><div id="barFill" class="bar-fill"></div></div>
+
+      <article class="card" id="card">
+        <p class="card-label" id="cardLabel">Nghĩa tiếng Việt của từ</p>
+        <h2 id="wordText" class="word" lang="en">word</h2>
+        <p id="meaningBox" class="meaning" hidden></p>
+      </article>
+
+      <form id="answerForm" autocomplete="off" novalidate>
+        <label for="answerInput" id="answerLabel" class="sr-only">Nghĩa tiếng Việt</label>
+        <input type="text" id="answerInput" class="answer" placeholder="Gõ nghĩa tiếng Việt rồi nhấn Enter" lang="vi" spellcheck="false" autocomplete="off" autocapitalize="off">
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+        <div class="actions">
+          <button type="submit" id="checkBtn" class="btn primary">Kiểm tra</button>
+          <button type="button" id="revealBtn" class="btn">Xem đáp án</button>
+          <button type="button" id="manualBtn" class="btn" hidden>Tính là đúng</button>
+          <button type="button" id="nextBtn" class="btn primary" hidden>Từ tiếp theo</button>
+        </div>
+        <label class="check-option">
+          <input type="checkbox" id="accentToggle"> Chấp nhận gõ không dấu
+        </label>
+      </form>
+    </section>
+
+    <!-- Màn hình tổng kết -->
+    <section id="summary" class="panel" hidden>
+      <h2>Kết quả</h2>
+      <p class="big-score" id="summaryScore">Đúng 0 / 0 từ</p>
+      <p class="muted" id="summaryNote"></p>
+      <p class="muted" id="summaryTime"></p>
+
+      <div id="wrongWrap" hidden>
+        <h3>Từ cần ôn lại</h3>
+        <ul id="wrongList" class="wrong-list"></ul>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="reviewBtn" class="btn primary" hidden>Chỉ ôn lại các từ sai</button>
+        <button type="button" id="restartBtn" class="btn">Làm lại từ đầu</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='quiz.js') }}"></script>
+</body>
+</html>
